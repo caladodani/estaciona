@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Ambiente / segredos (passwords da BD, etc.) — NUNCA commitar
+.env
+*.env
+
+# Download bruto (grande, ~30 MB) — fica de fora; e regenerado pelos scripts.
+dados/raw/
+/raw/
+*.zip
+*.csv
+
+# NOTA: os dados limpos (dados/*.geojson) SAO versionados de proposito, para o
+# repo ser auto-suficiente (clone + docker build funciona sem correr os scripts).
+
+# Editores / sistema
+.vscode/
+.idea/
+.DS_Store
+*.log
+
+# Fila/estado partilhada com o host (runtime)
+estado/
+

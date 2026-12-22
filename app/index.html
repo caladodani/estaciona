@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b5e20">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <!-- Leaflet servido por nós (vendor/): CDN externo falhava em redes/bloqueadores
+       de alguns utilizadores e o mapa desaparecia em silêncio. -->
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <title>Estaciona-PT — é pago aqui?</title>
+  <meta name="description" content="Descobre se podes estacionar à borda em Lisboa e arredores: zonas azuis, parques gratuitos vs pagos, num mapa simples.">
+  <link rel="canonical" href="https://example.com/estaciona/">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <h1>🅿️ Estaciona-PT</h1>
+  <p class="sub">Carrega no botão para saber se a tua rua é de estacionamento pago.</p>
+
+  <button id="btn">📍 Ver a minha rua</button>
+
+  <!-- Pesquisa de morada: escreve uma rua/morada e vai la ter -->
+  <form id="form-morada" class="busca" role="search">
+    <input id="morada" type="search" inputmode="search" autocomplete="off"
+           placeholder="Procurar morada ou rua…" aria-label="Procurar morada">
+    <button type="submit" id="btn-morada" aria-label="Procurar">🔍</button>
+  </form>
+  <ul id="resultados-morada" class="resultados" aria-live="polite"></ul>
+
+  <!-- Resultado por cima do mapa: fica sempre visivel, sem precisar de scroll -->
+  <div id="estado" aria-live="polite"></div>
+  <div id="cartao" aria-live="polite">
+    <div class="grande" id="titulo"></div>
+    <div class="info" id="detalhe"></div>
+  </div>
+
+  <p class="dica-mapa">…ou carrega num ponto do mapa para o verificar.</p>
+  <div id="mapa"></div>
+
+  <p class="exemplo"><a href="#" id="exemplo">Não tens GPS agora? Ver exemplo (Baixa)</a></p>
+
+  <!-- Listas no fundo da pagina: cidades pedidas (fila) e cidades cobertas -->
+  <footer class="listas">
+    <p id="pedidos" class="cidades">A carregar cidades pedidas…</p>
+    <p id="cidades" class="cidades">A carregar cidades cobertas…</p>
+  </footer>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

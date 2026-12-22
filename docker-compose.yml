@@ -1,0 +1,27 @@
+# App "Estaciona-PT". Escuta so em 127.0.0.1:3002; pôr um reverse proxy (HTTPS) à frente.
+services:
+  estaciona:
+    build: .
+    container_name: estaciona
+    restart: unless-stopped
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true   # impede escalada de privilégios no container
+    cap_drop:
+      - ALL                      # já corre non-root; larga todas as capabilities
+    # Rotação dos logs do docker: sem isto o json-file crescia para sempre
+    #.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      # identificam a app perante o OpenStreetMap (tiles e Nominatim)
+      PUBLIC_URL: ${PUBLIC_URL:-https://example.com/estaciona/}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-contact@example.com}
+    ports:
+      - "127.0.0.1:3002:8000"
+    volumes:
+      - ./estado:/estado        # fila de pedidos de cidades nao cobertas (host<->container)
+      - ./dados:/app/dados:ro   # GeoJSON: montado do host, sem rebuild ao atualizar

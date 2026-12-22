@@ -1,0 +1,13 @@
+{
+  "name": "Estaciona-PT",
+  "short_name": "Estaciona",
+  "description": "Saber se a rua onde estas e de estacionamento pago.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#1b5e20",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
