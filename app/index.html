@@ -15,18 +15,31 @@
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
+  <nav class="linguas" aria-label="Language / Língua">
+    <button type="button" data-lingua="pt" lang="pt" aria-label="Português">PT</button> |
+    <button type="button" data-lingua="en" lang="en" aria-label="English">EN</button>
+  </nav>
   <h1>🅿️ Estaciona-PT</h1>
-  <p class="sub">Carrega no botão para saber se a tua rua é de estacionamento pago.</p>
+  <p class="sub" data-t="sub">Carrega no botão para saber se a tua rua é de estacionamento pago.</p>
 
-  <button id="btn">📍 Ver a minha rua</button>
+  <button id="btn" data-t="ver_rua">📍 Ver a minha rua</button>
 
   <!-- Pesquisa de morada: escreve uma rua/morada e vai la ter -->
   <form id="form-morada" class="busca" role="search">
     <input id="morada" type="search" inputmode="search" autocomplete="off"
-           placeholder="Procurar morada ou rua…" aria-label="Procurar morada">
-    <button type="submit" id="btn-morada" aria-label="Procurar">🔍</button>
+           placeholder="Procurar morada ou rua…" aria-label="Procurar morada"
+           data-t-placeholder="procurar_placeholder" data-t-aria="procurar_morada">
+    <button type="submit" id="btn-morada" aria-label="Procurar" data-t-aria="procurar">🔍</button>
   </form>
   <ul id="resultados-morada" class="resultados" aria-live="polite"></ul>
+
+  <!-- So em ingles: atalhos para quem nao esta em Portugal ou nao tem GPS -->
+  <div id="tentar" hidden>
+    <span data-t="tentar_cidade"></span>
+    <button type="button" data-ponto="38.7139,-9.1394">Lisbon</button>
+    <button type="button" data-ponto="41.1496,-8.6109">Porto</button>
+    <button type="button" data-ponto="38.6973,-9.4215">Cascais</button>
+  </div>
 
   <!-- Resultado por cima do mapa: fica sempre visivel, sem precisar de scroll -->
   <div id="estado" aria-live="polite"></div>
@@ -35,18 +48,20 @@
     <div class="info" id="detalhe"></div>
   </div>
 
-  <p class="dica-mapa">…ou carrega num ponto do mapa para o verificar.</p>
+  <p class="dica-mapa" data-t="dica_mapa">…ou carrega num ponto do mapa para o verificar.</p>
   <div id="mapa"></div>
 
-  <p class="exemplo"><a href="#" id="exemplo">Não tens GPS agora? Ver exemplo (Baixa)</a></p>
+  <p class="exemplo"><a href="#" id="exemplo" data-t="exemplo">Não tens GPS agora? Ver exemplo (Baixa)</a></p>
 
   <!-- Listas no fundo da pagina: cidades pedidas (fila) e cidades cobertas -->
   <footer class="listas">
-    <p id="pedidos" class="cidades">A carregar cidades pedidas…</p>
-    <p id="cidades" class="cidades">A carregar cidades cobertas…</p>
+    <p id="pedidos" class="cidades" data-t="a_carregar_pedidos">A carregar cidades pedidas…</p>
+    <p id="cidades" class="cidades" data-t="a_carregar_cidades">A carregar cidades cobertas…</p>
+    <p id="placas" class="cidades" data-t="placas" hidden></p>
   </footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="textos.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

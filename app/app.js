@@ -3,6 +3,14 @@ const estado = document.getElementById('estado');
 const cartao = document.getElementById('cartao');
 const titulo = document.getElementById('titulo');
 const detalhe = document.getElementById('detalhe');
+const tentar = document.getElementById('tentar');
+// escolhas feitas pelo utilizador: um GPS que responda tarde nao as substitui
+let escolhas = 0;
+
+if (LINGUA === 'en') {
+  tentar.hidden = false;
+  document.getElementById('placas').hidden = false;
+}
 
 function dizer(msg) { estado.textContent = msg; }
 
@@ -15,7 +23,7 @@ function iniciarMapa() {
     // Leaflet nao carregou — avisa em vez de deixar um buraco silencioso
     const div = document.getElementById('mapa');
     div.style.display = 'flex'; div.style.alignItems = 'center'; div.style.justifyContent = 'center';
-    div.textContent = '⚠️ O mapa não carregou. Verifica a ligação e recarrega a página.';
+    div.textContent = T.mapa_falhou;
     return;
   }
   mapa = L.map('mapa', { zoomControl: true }).setView([38.7223, -9.1393], 13); // Lisboa
@@ -25,7 +33,7 @@ function iniciarMapa() {
     maxZoom: 19,
     attribution: '&copy; OpenStreetMap'
   }).addTo(mapa);
-  mapa.on('click', (e) => escolherPonto(e.latlng.lat, e.latlng.lng));
+  mapa.on('click', (e) => { escolhas++; escolherPonto(e.latlng.lat, e.latlng.lng); });
 
   // Camada das zonas desenhadas (poligonos coloridos por categoria)
   camadaZonas = L.geoJSON(null, {
@@ -36,9 +44,12 @@ function iniciarMapa() {
     onEachFeature: (f, layer) => {
       const p = f.properties || {};
       const partes = [];
-      if (p.tarifa) partes.push('Tarifa ' + p.tarifa);
+      if (p.tarifa) partes.push(T.tarifa(p.tarifa));
       if (p.horario) partes.push(p.horario);
-      layer.bindTooltip(partes.length ? esc(partes.join(' · ')) : esc(p.categoria || ''), { sticky: true });
+      const texto = partes.length
+        ? partes.join(' · ') + marcaDados([p.tarifa, p.horario])
+        : T['cat_' + p.categoria] || p.categoria || '';
+      layer.bindTooltip(esc(texto), { sticky: true });
     }
   }).addTo(mapa);
 
@@ -46,9 +57,9 @@ function iniciarMapa() {
   const legenda = L.control({ position: 'bottomright' });
   legenda.onAdd = () => {
     const d = L.DomUtil.create('div', 'legenda-zonas');
-    d.innerHTML = '<i class="cor-pago"></i>Pago<br>'
-                + '<i class="cor-residentes"></i>Residentes<br>'
-                + '<i class="cor-outro"></i>Outro';
+    d.innerHTML = '<i class="cor-pago"></i>' + T.legenda_pago + '<br>'
+                + '<i class="cor-residentes"></i>' + T.legenda_residentes + '<br>'
+                + '<i class="cor-outro"></i>' + T.legenda_outro;
     return d;
   };
   legenda.addTo(mapa);
@@ -86,61 +97,79 @@ function mostrar(d) {
   cartao.style.display = 'block';
   cartao.className = d.categoria || 'livre';
   if (d.categoria === 'pago') {
-    titulo.textContent = '🔴 PAGO';
+    titulo.textContent = T.pago;
     const partes = [];
-    if (d.tarifa) partes.push(`Tarifa ${d.tarifa}`);
+    if (d.tarifa) partes.push(T.tarifa(d.tarifa));
     if (d.horario) partes.push(d.horario);
-    detalhe.textContent = partes.length ? partes.join(' · ') : 'Sem tarifa/horário conhecidos';
+    detalhe.textContent = partes.length
+      ? partes.join(' · ') + marcaDados([d.tarifa, d.horario])
+      : T.sem_tarifa;
   } else if (d.categoria === 'residentes') {
-    titulo.textContent = '🟠 Só residentes';
-    detalhe.textContent = d.horario || '';
+    titulo.textContent = T.residentes;
+    detalhe.textContent = (d.horario || '') + marcaDados([d.horario]);
   } else if (d.categoria === 'nao_mapeado') {
-    titulo.textContent = '🔵 Ainda não mapeado';
-    detalhe.textContent = (d.concelho ? d.concelho + ' — ' : '') + 'vamos buscar os dados em breve.';
+    titulo.textContent = T.nao_mapeado;
+    detalhe.textContent = T.nao_mapeado_detalhe(d.concelho);
   } else if (d.categoria === 'outro') {
-    titulo.textContent = '⚪ Reservado/privado';
-    detalhe.textContent = 'Estacionamento reservado/privado (não é livre nem regulado publicamente)';
+    titulo.textContent = T.reservado;
+    detalhe.textContent = T.reservado_detalhe;
+  } else if (LINGUA === 'en' && !d.concelho) {
+    // fora de Portugal continental: "Free" seria enganador
+    cartao.className = 'nao_mapeado';
+    titulo.textContent = T.fora_area;
+    detalhe.textContent = T.fora_area_detalhe;
   } else {
-    titulo.textContent = '🟢 Grátis';
-    detalhe.textContent = d.concelho ? `Sem zona paga aqui (${d.concelho})` : 'Sem zona paga aqui';
+    titulo.textContent = T.gratis;
+    detalhe.textContent = T.sem_zona(d.concelho);
   }
 }
 
 async function consultar(lat, lon) {
-  dizer('A verificar a zona…');
+  dizer(T.a_verificar);
   try {
     const r = await fetch(`zona?lat=${lat}&lon=${lon}`);
-    if (!r.ok) { dizer('⚠️ Erro no servidor.'); return; }
+    if (!r.ok) { dizer(T.erro_servidor); return; }
     const d = await r.json();
     dizer('');
     mostrar(d);
     // Concelho novo entrou na fila -> refresca a lista de pedidos em tempo real
     if (d.categoria === 'nao_mapeado') carregarPedidos();
   } catch (e) {
-    dizer('⚠️ Não consegui falar com o servidor.');
+    dizer(T.erro_ligacao);
   }
 }
 
 function verMinhaRua() {
   cartao.style.display = 'none';
   if (!navigator.geolocation) {
-    dizer('⚠️ Este dispositivo não suporta localização.');
+    dizer(T.sem_gps);
     return;
   }
-  dizer('A obter a tua localização…');
+  dizer(T.a_localizar);
+  const antes = escolhas;
   navigator.geolocation.getCurrentPosition(
-    (pos) => escolherPonto(pos.coords.latitude, pos.coords.longitude, true),
+    (pos) => { if (antes === escolhas) escolherPonto(pos.coords.latitude, pos.coords.longitude, true); },
     (err) => {
-      if (err.code === 1) dizer('⚠️ Precisas de autorizar a localização (e usar HTTPS).');
-      else dizer('⚠️ Não consegui obter a localização.');
+      if (antes !== escolhas) return;
+      if (err.code === 1) dizer(T.gps_negado);
+      else dizer(T.gps_falhou);
     },
     { enableHighAccuracy: true, timeout: 10000 }
   );
 }
 btn.onclick = verMinhaRua;
 
+tentar.querySelectorAll('button').forEach((b) => {
+  b.onclick = () => {
+    escolhas++;
+    const [lat, lon] = b.dataset.ponto.split(',').map(Number);
+    escolherPonto(lat, lon, true);
+  };
+});
+
 document.getElementById('exemplo').onclick = (e) => {
   e.preventDefault();
+  escolhas++;
   escolherPonto(38.7139, -9.1394, true); // Baixa / Rossio
 };
 
@@ -151,31 +180,33 @@ const listaResultados = document.getElementById('resultados-morada');
 
 function irParaMorada(m) {
   listaResultados.innerHTML = '';
+  escolhas++;
   escolherPonto(m.lat, m.lon, true); // reutiliza: centra o mapa + consulta a zona
 }
 
 formMorada.onsubmit = async (e) => {
   e.preventDefault();
   const q = inputMorada.value.trim();
+  escolhas++;
   listaResultados.innerHTML = '';
   cartao.style.display = 'none';
-  if (q.length < 3) { dizer('Escreve pelo menos 3 letras da morada.'); return; }
-  dizer('A procurar a morada…');
+  if (q.length < 3) { dizer(T.morada_curta); return; }
+  dizer(T.a_procurar);
   try {
     const r = await fetch('morada?q=' + encodeURIComponent(q));
     const { resultados } = await r.json();
-    if (!resultados || !resultados.length) { dizer('Sem resultados para essa morada.'); return; }
+    if (!resultados || !resultados.length) { dizer(T.sem_resultados); return; }
     dizer('');
     if (resultados.length === 1) { irParaMorada(resultados[0]); return; }
     // varios candidatos: lista clicavel (texto escapado — defesa XSS)
     listaResultados.innerHTML = resultados
-      .map((m, i) => '<li data-i="' + i + '">' + esc(m.nome || '(sem nome)') + '</li>')
+      .map((m, i) => '<li data-i="' + i + '">' + esc(m.nome || T.sem_nome) + '</li>')
       .join('');
     listaResultados.querySelectorAll('li').forEach((li) => {
       li.onclick = () => irParaMorada(resultados[+li.dataset.i]);
     });
   } catch (err) {
-    dizer('⚠️ Não consegui procurar a morada.');
+    dizer(T.erro_morada);
   }
 };
 
@@ -196,7 +227,7 @@ function esc(s) {
     const r = await fetch('cidades');
     const { cidades } = await r.json();
     el.innerHTML = cidades && cidades.length
-      ? 'Cidades cobertas: ' + cidades.map((c) => '<b>' + esc(c) + '</b>').join(' · ')
+      ? T.cidades_cobertas + cidades.map((c) => '<b>' + esc(c) + '</b>').join(' · ')
       : '';
   } catch (e) { el.textContent = ''; }
 })();
@@ -209,9 +240,9 @@ async function carregarPedidos() {
     const r = await fetch('pedidos');
     const { pedidos } = await r.json();
     el.innerHTML = pedidos && pedidos.length
-      ? 'Cidades pedidas: '
+      ? T.cidades_pedidas
         + pedidos.map((p) => '<b>' + esc(p.concelho) + '</b> (' + esc(p.count) + ')').join(' · ')
-      : 'Ainda ninguém pediu cidades novas.';
+      : T.sem_pedidos;
   } catch (e) { el.textContent = ''; }
 }
 carregarPedidos();

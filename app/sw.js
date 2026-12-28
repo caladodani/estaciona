@@ -5,10 +5,11 @@
 //     deploy aparece logo, sem ficar preso a uma versao velha).
 //   - restantes ficheiros   -> cache primeiro (rapido), rede em fallback.
 // Mudar VERSAO invalida a cache antiga (limpa no 'activate').
-const VERSAO = 'v7';
+const VERSAO = 'v8';
 const CACHE = `estaciona-${VERSAO}`;
 const FICHEIROS = [
-  '.', 'index.html', 'manifest.webmanifest', 'icon.svg', 'app.js', 'estilos.css',
+  '.', 'index.html', 'manifest.webmanifest', 'manifest.en.webmanifest', 'icon.svg',
+  'textos.js', 'app.js', 'estilos.css',
   // Leaflet servido por nos (sem CDN) — cacheado, o mapa abre offline
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',
   'vendor/leaflet/images/marker-icon.png', 'vendor/leaflet/images/marker-icon-2x.png',

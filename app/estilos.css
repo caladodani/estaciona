@@ -6,6 +6,13 @@ body {
   padding: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom));
 }
 h1 { font-size: 1.4rem; margin: 8px 0 4px; }
+/* Seletor de lingua */
+.linguas { align-self: flex-end; color: #9aa0a6; font-size: 0.85rem; }
+.linguas button {
+  width: auto; padding: 4px 8px; font-size: 0.85rem; border-radius: 8px;
+  background: none; color: #9aa0a6;
+}
+.linguas button[aria-pressed="true"] { background: #2a2f3a; color: #fff; }
 p.sub { color: #9aa0a6; margin: 0 0 24px; text-align: center; }
 button {
   font-size: 1.15rem; font-weight: 600; padding: 18px 24px;
@@ -42,6 +49,10 @@ button:active { transform: scale(0.98); }
 .livre     { background: #14532d; }
 .nao_mapeado { background: #1e3a5f; }
 .outro     { background: #374151; }
+#tentar { margin-top: 18px; color: #c8cdd4; font-size: 0.95rem; text-align: center; }
+#tentar[hidden] { display: none; }
+#tentar span { display: block; margin-bottom: 8px; }
+#tentar button { width: auto; padding: 10px 16px; font-size: 1rem; border-radius: 12px; margin: 0 3px; }
 .exemplo { margin-top: 26px; }
 .exemplo a { color: #7aa2f7; font-size: 0.9rem; }
 .cidades { color: #9aa0a6; font-size: 0.85rem; margin: 0 0 12px; text-align: center; max-width: 420px; }
