@@ -18,7 +18,7 @@ const FICHEIROS = [
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();   // ativa a versao nova mal acabe de instalar
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHEIROS)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHEIROS.map((f) => new Request(f, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', (e) => {
