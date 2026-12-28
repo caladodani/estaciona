@@ -8,7 +8,11 @@ in Portugal. Python standard library only, no database.
 
 The answer is only as good as the data. Some cities use official municipal
 data, many are approximations built from OpenStreetMap. **Always check the
-street signs.** The app and code comments are in Portuguese.
+street signs.** The code comments are in Portuguese.
+
+The app is in Portuguese and English: it follows the browser language, has a
+PT | EN switch that is remembered on the device, and `?lang=en` or `?lang=pt`
+in the link wins over both.
 
 ## Cities
 
